@@ -22,7 +22,32 @@ struct AlgorithmFormatter::Impl final : packingsolver::core::AlgorithmFormatter<
 
     void print_header() override;
     void print(const std::string& s) override;
+    void update_objective_bounds(const Output& output, const std::string& s) override;
 };
+
+void AlgorithmFormatter::Impl::update_objective_bounds(const Output& output, const std::string& s)
+{
+    Base::update_objective_bounds(output, s);
+    switch (instance_.objective()) {
+    case Objective::OpenDimensionX:
+        update_open_dimension_x_bound(
+                output.open_dimension_x_bound,
+                prefix_label(s, output.open_dimension_x_bound_label));
+        break;
+    case Objective::OpenDimensionY:
+        update_open_dimension_y_bound(
+                output.open_dimension_y_bound,
+                prefix_label(s, output.open_dimension_y_bound_label));
+        break;
+    case Objective::OpenDimensionZ:
+        update_open_dimension_z_bound(
+                output.open_dimension_z_bound,
+                prefix_label(s, output.open_dimension_z_bound_label));
+        break;
+    default:
+        break;
+    }
+}
 
 void AlgorithmFormatter::Impl::print_header()
 {

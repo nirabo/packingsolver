@@ -304,37 +304,18 @@ public:
     /**
      * Update all applicable bounds from another output, prefixing the
      * labels of its bounds with 's' (see 'prefix_label').
+     *
+     * The common objectives are handled here. A family which reports other
+     * bounds overrides 'update_objective_bounds'; a family whose infeasible
+     * output carries a subset overrides 'update_infeasible_bound'.
      */
     void update_bounds(
             const Output& output,
             const std::string& s = "")
     {
         if (output.is_proven_infeasible)
-            update_is_proven_infeasible(prefix_label(s, output.is_proven_infeasible_label));
-        switch (instance_.objective()) {
-        case Objective::Knapsack:
-        case Objective::KnapsackWithLeftovers:
-            update_knapsack_bound(output.knapsack_bound, prefix_label(s, output.knapsack_bound_label));
-            break;
-        case Objective::BinPacking:
-            update_bin_packing_bound(
-                    output.bin_packing_bound,
-                    prefix_label(s, output.bin_packing_bound_label));
-            break;
-        case Objective::VariableSizedBinPacking:
-        case Objective::VariableSizedBinPackingWithLeftovers:
-            update_variable_sized_bin_packing_bound(
-                    output.variable_sized_bin_packing_bound,
-                    prefix_label(s, output.variable_sized_bin_packing_bound_label));
-            break;
-        case Objective::VariableSizedBinPackingCuttingCost:
-            update_cutting_cost_bound(
-                    output.cutting_cost_bound,
-                    prefix_label(s, output.cutting_cost_bound_label));
-            break;
-        default:
-            break;
-        }
+            update_infeasible_bound(output, s);
+        update_objective_bounds(output, s);
     }
 
     /** Method to call at the end of the algorithm. */
@@ -373,6 +354,45 @@ public:
     }
 
 protected:
+
+    /** Update the infeasible marker for a proven-infeasible output. */
+    virtual void update_infeasible_bound(
+            const Output& output,
+            const std::string& s)
+    {
+        update_is_proven_infeasible(prefix_label(s, output.is_proven_infeasible_label));
+    }
+
+    /**
+     * Update the objective bounds which the family reports.
+     *
+     * This covers the objectives shared by every family. A family which
+     * reports other bounds extends this method with its own cases.
+     */
+    virtual void update_objective_bounds(
+            const Output& output,
+            const std::string& s)
+    {
+        switch (instance_.objective()) {
+        case Objective::Knapsack:
+        case Objective::KnapsackWithLeftovers:
+            update_knapsack_bound(output.knapsack_bound, prefix_label(s, output.knapsack_bound_label));
+            break;
+        case Objective::BinPacking:
+            update_bin_packing_bound(
+                    output.bin_packing_bound,
+                    prefix_label(s, output.bin_packing_bound_label));
+            break;
+        case Objective::VariableSizedBinPacking:
+        case Objective::VariableSizedBinPackingWithLeftovers:
+            update_variable_sized_bin_packing_bound(
+                    output.variable_sized_bin_packing_bound,
+                    prefix_label(s, output.variable_sized_bin_packing_bound_label));
+            break;
+        default:
+            break;
+        }
+    }
 
     /** Instance. */
     const Instance& instance_;
