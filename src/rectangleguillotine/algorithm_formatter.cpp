@@ -1,33 +1,30 @@
 #include "packingsolver/rectangleguillotine/algorithm_formatter.hpp"
 
+#include "core/algorithm_formatter.hpp"
+
 #include <iomanip>
 #include <sstream>
 
 using namespace packingsolver;
 using namespace packingsolver::rectangleguillotine;
 
-void AlgorithmFormatter::start()
+struct AlgorithmFormatter::Impl final : packingsolver::core::AlgorithmFormatter<Instance, Solution, packingsolver::rectangleguillotine::Output, packingsolver::Parameters<Instance, Solution, packingsolver::rectangleguillotine::Output>>
 {
-    if (parameters_.write_json_output)
-        output_.json["Parameters"] = parameters_.to_json();
+    using Base = packingsolver::core::AlgorithmFormatter<Instance, Solution, packingsolver::rectangleguillotine::Output, packingsolver::Parameters<Instance, Solution, packingsolver::rectangleguillotine::Output>>;
 
-    if (parameters_.verbosity_level == 0)
-        return;
-    *os_
-        << "=================================" << std::endl
-        << "          PackingSolver          " << std::endl
-        << "=================================" << std::endl
-        << std::endl
-        << "Problem type" << std::endl
-        << "------------" << std::endl
-        << Instance::type() << std::endl
-        << std::endl
-        << "Instance" << std::endl
-        << "--------" << std::endl;
-    output_.solution_pool.best().instance().format(*os_, parameters_.verbosity_level);
-}
+    Impl(
+            const Instance& instance,
+            const packingsolver::Parameters<Instance, Solution, packingsolver::rectangleguillotine::Output>& parameters,
+            packingsolver::rectangleguillotine::Output& output):
+        Base(instance, parameters, output)
+    {
+    }
 
-void AlgorithmFormatter::print_header()
+    void print_header() override;
+    void print(const std::string& s) override;
+};
+
+void AlgorithmFormatter::Impl::print_header()
 {
     if (parameters_.verbosity_level == 0)
         return;
@@ -147,7 +144,7 @@ void AlgorithmFormatter::print_header()
     }
 }
 
-void AlgorithmFormatter::print(
+void AlgorithmFormatter::Impl::print(
         const std::string& s)
 {
     if (parameters_.verbosity_level == 0)
@@ -229,207 +226,94 @@ void AlgorithmFormatter::print(
     }
 }
 
-Profit AlgorithmFormatter::best_solution_profit()
+AlgorithmFormatter::AlgorithmFormatter(
+        const Instance& instance,
+        const packingsolver::Parameters<Instance, Solution, packingsolver::rectangleguillotine::Output>& parameters,
+        packingsolver::rectangleguillotine::Output& output):
+    impl_(new Impl(instance, parameters, output))
 {
-    std::lock_guard<std::mutex> lock(mutex_);
-    Profit profit = output_.solution_pool.best().profit();
-    return profit;
 }
 
-void AlgorithmFormatter::update_solution(
-        const Solution& solution,
-        const std::string& s)
-{
-    std::lock_guard<std::mutex> lock(mutex_);
-    output_.time = parameters_.timer.elapsed_time();
-    int new_best = output_.solution_pool.add(solution, s);
-    if (new_best == 1) {
-        print(s);
-        if (parameters_.write_json_output)
-            output_.json["IntermediaryOutputs"].push_back(output_.to_json());
-        parameters_.new_solution_callback(output_);
+AlgorithmFormatter::~AlgorithmFormatter() = default;
 
-        if (output_.is_proven_optimal())
-            end_ = true;
-    }
+void AlgorithmFormatter::start()
+{
+    impl_->start();
 }
 
-void AlgorithmFormatter::update_is_proven_infeasible(
-        const std::string& s)
+void AlgorithmFormatter::print_header()
 {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (!output_.is_proven_infeasible) {
-        output_.is_proven_infeasible = true;
-        output_.is_proven_infeasible_label = s;
-        if (parameters_.write_json_output)
-            output_.json["IntermediaryOutputs"].push_back(output_.to_json());
-        parameters_.new_solution_callback(output_);
-        end_ = true;
-    }
+    impl_->print_header();
 }
 
-void AlgorithmFormatter::update_knapsack_bound(
-        Profit profit,
-        const std::string& s)
+void AlgorithmFormatter::print(const std::string& s)
 {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (profit < output_.knapsack_bound) {
-        output_.knapsack_bound = profit;
-        output_.knapsack_bound_label = s;
-        if (parameters_.write_json_output)
-            output_.json["IntermediaryOutputs"].push_back(output_.to_json());
-        parameters_.new_solution_callback(output_);
-
-        if (output_.is_proven_optimal())
-            end_ = true;
-    }
+    impl_->print(s);
 }
 
-void AlgorithmFormatter::update_bin_packing_bound(
-        BinPos number_of_bins,
-        const std::string& s)
+void AlgorithmFormatter::update_solution(const Solution& solution, const std::string& s)
 {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (number_of_bins > output_.bin_packing_bound) {
-        output_.bin_packing_bound = number_of_bins;
-        output_.bin_packing_bound_label = s;
-        // A proven bound above the number of bins actually available means
-        // no feasible solution exists. Set before the JSON push/callback/
-        // 'is_proven_optimal' check below so they see the complete,
-        // up-to-date state in a single update instead of a separate one.
-        if (output_.bin_packing_bound > instance_.number_of_bins()) {
-            if (!output_.is_proven_infeasible)
-                output_.is_proven_infeasible_label = s;
-            output_.is_proven_infeasible = true;
-        }
-        if (parameters_.write_json_output)
-            output_.json["IntermediaryOutputs"].push_back(output_.to_json());
-        parameters_.new_solution_callback(output_);
-
-        if (output_.is_proven_optimal())
-            end_ = true;
-    }
+    impl_->update_solution(solution, s);
 }
 
-void AlgorithmFormatter::update_cutting_cost_bound(
-        Profit cutting_cost,
-        const std::string& s)
+void AlgorithmFormatter::update_is_proven_infeasible(const std::string& s)
 {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (cutting_cost > output_.cutting_cost_bound) {
-        output_.cutting_cost_bound = cutting_cost;
-        output_.cutting_cost_bound_label = s;
-        if (parameters_.write_json_output)
-            output_.json["IntermediaryOutputs"].push_back(output_.to_json());
-        parameters_.new_solution_callback(output_);
-
-        if (output_.is_proven_optimal())
-            end_ = true;
-    }
+    impl_->update_is_proven_infeasible(s);
 }
 
-void AlgorithmFormatter::update_variable_sized_bin_packing_bound(
-        Profit cost,
-        const std::string& s)
+void AlgorithmFormatter::update_knapsack_bound(Profit profit, const std::string& s)
 {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (cost > output_.variable_sized_bin_packing_bound) {
-        output_.variable_sized_bin_packing_bound = cost;
-        output_.variable_sized_bin_packing_bound_label = s;
-        if (parameters_.write_json_output)
-            output_.json["IntermediaryOutputs"].push_back(output_.to_json());
-        parameters_.new_solution_callback(output_);
-
-        if (output_.is_proven_optimal())
-            end_ = true;
-    }
+    impl_->update_knapsack_bound(profit, s);
 }
 
-void AlgorithmFormatter::update_open_dimension_x_bound(
-        Length width,
-        const std::string& s)
+void AlgorithmFormatter::update_bin_packing_bound(BinPos number_of_bins, const std::string& s)
 {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (width > output_.open_dimension_x_bound) {
-        output_.open_dimension_x_bound = width;
-        output_.open_dimension_x_bound_label = s;
-        if (parameters_.write_json_output)
-            output_.json["IntermediaryOutputs"].push_back(output_.to_json());
-        parameters_.new_solution_callback(output_);
-
-        if (output_.is_proven_optimal())
-            end_ = true;
-    }
+    impl_->update_bin_packing_bound(number_of_bins, s);
 }
 
-void AlgorithmFormatter::update_open_dimension_y_bound(
-        Length height,
-        const std::string& s)
+void AlgorithmFormatter::update_cutting_cost_bound(Profit cutting_cost, const std::string& s)
 {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (height > output_.open_dimension_y_bound) {
-        output_.open_dimension_y_bound = height;
-        output_.open_dimension_y_bound_label = s;
-        if (parameters_.write_json_output)
-            output_.json["IntermediaryOutputs"].push_back(output_.to_json());
-        parameters_.new_solution_callback(output_);
+    impl_->update_cutting_cost_bound(cutting_cost, s);
+}
 
-        if (output_.is_proven_optimal())
-            end_ = true;
-    }
+void AlgorithmFormatter::update_variable_sized_bin_packing_bound(Profit cost, const std::string& s)
+{
+    impl_->update_variable_sized_bin_packing_bound(cost, s);
+}
+
+void AlgorithmFormatter::update_open_dimension_x_bound(Length x, const std::string& s)
+{
+    impl_->update_open_dimension_x_bound(x, s);
+}
+
+void AlgorithmFormatter::update_open_dimension_y_bound(Length y, const std::string& s)
+{
+    impl_->update_open_dimension_y_bound(y, s);
 }
 
 void AlgorithmFormatter::update_bounds(
-        const Output& output,
+        const packingsolver::rectangleguillotine::Output& output,
         const std::string& s)
 {
-    if (output.is_proven_infeasible)
-        update_is_proven_infeasible(prefix_label(s, output.is_proven_infeasible_label));
-    switch (instance_.objective()) {
-    case Objective::Knapsack:
-        update_knapsack_bound(output.knapsack_bound, prefix_label(s, output.knapsack_bound_label));
-        break;
-    case Objective::BinPacking:
-        update_bin_packing_bound(
-                output.bin_packing_bound,
-                prefix_label(s, output.bin_packing_bound_label));
-        break;
-    case Objective::VariableSizedBinPacking: case Objective::VariableSizedBinPackingWithLeftovers:
-        update_variable_sized_bin_packing_bound(
-                output.variable_sized_bin_packing_bound,
-                prefix_label(s, output.variable_sized_bin_packing_bound_label));
-        break;
-    case Objective::OpenDimensionX:
-        update_open_dimension_x_bound(
-                output.open_dimension_x_bound,
-                prefix_label(s, output.open_dimension_x_bound_label));
-        break;
-    case Objective::OpenDimensionY:
-        update_open_dimension_y_bound(
-                output.open_dimension_y_bound,
-                prefix_label(s, output.open_dimension_y_bound_label));
-        break;
-    default:
-        break;
-    }
+    impl_->update_bounds(output, s);
 }
 
 void AlgorithmFormatter::end()
 {
-    output_.time = parameters_.timer.elapsed_time();
-    if (parameters_.write_json_output)
-        output_.json["Output"] = output_.to_json();
+    impl_->end();
+}
 
-    if (parameters_.verbosity_level == 0)
-        return;
-    *os_
-        << std::endl
-        << "Final statistics" << std::endl
-        << "----------------" << std::endl;
-    output_.format(*os_);
-    *os_
-        << std::endl
-        << "Solution" << std::endl
-        << "--------" << std::endl;
-    output_.solution_pool.best().format(*os_, parameters_.verbosity_level);
+std::atomic<bool>& AlgorithmFormatter::end_boolean()
+{
+    return impl_->end_boolean();
+}
+
+const packingsolver::rectangleguillotine::Output& AlgorithmFormatter::output() const
+{
+    return impl_->output();
+}
+
+Profit AlgorithmFormatter::best_solution_profit()
+{
+    return impl_->best_solution_profit();
 }
