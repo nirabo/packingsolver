@@ -1,0 +1,41 @@
+# Characterization tests for the six CLI binaries. They invoke the built
+# executables directly so the tests always exercise the tree under test.
+set(CLI_TEST_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+set(CLI_EXPECTED_DIR ${CMAKE_CURRENT_SOURCE_DIR}/expected)
+
+function(add_cli_golden_test name family case)
+    add_test(NAME "Cli.${name}"
+        COMMAND ${CMAKE_COMMAND}
+            -DBINARY=$<TARGET_FILE:PackingSolver_${family}_main>
+            -DFAMILY=${family}
+            -DCASE=${case}
+            -DEXPECTED_DIR=${CLI_EXPECTED_DIR}
+            -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/${name}
+            -P ${CLI_TEST_DIR}/run_cli_test.cmake)
+endfunction()
+
+function(add_cli_smoke_test family arg1 arg2)
+    add_test(NAME "Cli.${family}.Smoke"
+        COMMAND ${CMAKE_COMMAND}
+            -DBINARY=$<TARGET_FILE:PackingSolver_${family}_main>
+            -DFAMILY=${family}
+            -DCASE=smoke
+            -DARG1=${arg1}
+            -DARG2=${arg2}
+            -DEXPECTED_DIR=${CLI_EXPECTED_DIR}
+            -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/${family}.Smoke
+            -P ${CLI_TEST_DIR}/run_cli_test.cmake)
+endfunction()
+
+foreach(family box boxstacks rectangle rectangleguillotine irregular onedimensional)
+    add_cli_golden_test("${family}.ShortHelp" ${family} short-help)
+    add_cli_golden_test("${family}.LongHelp" ${family} long-help)
+    add_cli_golden_test("${family}.MissingInput" ${family} missing)
+endforeach()
+
+add_cli_smoke_test(box --items ${PROJECT_SOURCE_DIR}/data/box/tests/open_dimension_x_4_different_items_xz)
+add_cli_smoke_test(boxstacks --items ${PROJECT_SOURCE_DIR}/data/boxstacks/tests/bin_packing_lift_item_dimensions)
+add_cli_smoke_test(rectangle --items ${PROJECT_SOURCE_DIR}/data/rectangle/tests/knapsack_all_items_fit_exactly)
+add_cli_smoke_test(rectangleguillotine --items ${PROJECT_SOURCE_DIR}/data/rectangleguillotine/tests/knapsack_uo)
+add_cli_smoke_test(irregular --input ${PROJECT_SOURCE_DIR}/data/irregular/tests/bin_packing_squares.json)
+add_cli_smoke_test(onedimensional --items ${PROJECT_SOURCE_DIR}/data/onedimensional/tests/bin_packing_item_item_minimum_spacing)

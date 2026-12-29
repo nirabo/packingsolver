@@ -1,0 +1,62 @@
+Missing --input or --items.
+Allowed options:
+  -h                                    Produce help message
+  --input arg                           Input path (JSON format; alternative to
+                                        --items/--bins/--defects/--parameters)
+  -i [ --items ] arg                    Items path
+  -b [ --bins ] arg                     Bins path
+  -d [ --defects ] arg                  Defects path
+  --parameters arg                      Parameters path
+  --bin-infinite-x 
+  --bin-infinite-y 
+  --bin-infinite-copies 
+  --bin-unweighted 
+  --item-infinite-copies 
+  --item-profits-auto 
+  --unweighted 
+  --no-item-rotation 
+  -f [ --objective ] arg                Objective
+  --leftover-mode arg                   Leftover mode (bin-packing-with-leftove
+                                        rs): X, Y, XY, XYCut, Staircase
+  --leftover-value-type arg             Leftover value type (bin-packing-with-l
+                                        eftovers): area, depth
+  --leftover-all-bins arg               also compare the leftover values of all
+                                        the bins
+  --unloading-constraint arg
+  -o [ --output ] arg                   Output path
+  -c [ --certificate ] arg              Certificate path
+  -l [ --log ] arg                      Log path
+  -t [ --time-limit ] arg               Time limit in seconds
+  -s [ --seed ] arg                     Seed (not used)
+  -e [ --only-write-at-the-end ]        Only write output and certificate files
+                                        at the end
+  -v [ --verbosity-level ] arg          Verbosity level
+  -w [ --log-to-stderr ]                Write log in stderr
+  --memory-limit arg                    Memory limit in mebibytes (default: 
+                                        unlimited)
+  --linear-programming-solver arg       set linear programming solver
+  --optimization-mode arg               set optimization mode
+  --reduce arg                          enable/disable instance reduction 
+                                        (preprocessing)
+  --use-box-bounds arg                  enable/disable the box relaxation bound
+  --sequential-value-correction-restrict-bin-types arg
+  --sequential-value-correction-scarce-item-types-profit-factor-exponent arg
+  --sequential-value-correction-initial-profit-relative-space-factor arg
+  --sequential-value-correction-minimum-fill-rate-spread arg
+  --sequential-value-correction-maximum-number-of-iterations-without-improvement arg
+  --column-generation-subproblem-tree-search-queue-size arg
+                                        set column generation subproblem queue 
+                                        size
+  --anytime-tree-search-initial-queue-size arg
+  --anytime-sequential-onedimensional-rectangle-rectangle-initial-queue-size arg
+  --post-process-last-bin-maximum-number-of-items arg
+                                        re-optimize the last bin in the 
+                                        post-process only if it contains fewer 
+                                        items
+  --not-anytime-tree-search-queue-size arg
+  --not-anytime-sequential-value-correction-subproblem-tree-search-queue-size arg
+  --not-anytime-sequential-value-correction-subproblem-rectangle-tree-search-queue-size arg
+  --not-anytime-sequential-onedimensional-rectangle-rectangle-tree-search-queue-size arg
+  --not-anytime-sequential-value-correction-number-of-iterations arg
+  --group-identical-bins arg
+

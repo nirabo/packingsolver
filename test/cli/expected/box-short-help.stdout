@@ -1,0 +1,77 @@
+Missing --input or --items.
+Allowed options:
+  -h                                    Produce help message
+  --input arg                           Input path (JSON format; alternative to
+                                        --items/--bins/--parameters, required 
+                                        for instances using resources)
+  -i [ --items ] arg                    Items path
+  -b [ --bins ] arg                     Bins path
+  --parameters arg                      Parameters path
+  --bin-infinite-x 
+  --bin-infinite-y 
+  --bin-infinite-copies 
+  --bin-unweighted 
+  --item-infinite-copies 
+  --item-profits-auto 
+  --unweighted 
+  --no-item-rotation 
+  -f [ --objective ] arg                Objective
+  --leftover-mode arg                   Leftover mode (bin-packing-with-leftove
+                                        rs): X, Y, Z, XY, XZ, YZ, XYZ, XYCut, 
+                                        XZCut, YZCut, XYZCut, Staircase
+  --leftover-value-type arg             Leftover value type (bin-packing-with-l
+                                        eftovers): area, depth
+  --leftover-all-bins arg               also compare the leftover values of all
+                                        the bins
+  --static-stability arg                require the solutions to be in static 
+                                        mechanical equilibrium
+  -o [ --output ] arg                   Output path
+  -c [ --certificate ] arg              Certificate path
+  -l [ --log ] arg                      Log path
+  --column-generation-messages arg      Path of the file to write the messages 
+                                        of the column generation to
+  -t [ --time-limit ] arg               Time limit in seconds
+  -s [ --seed ] arg                     Seed (not used)
+  -e [ --only-write-at-the-end ]        Only write output and certificate files
+                                        at the end
+  -v [ --verbosity-level ] arg          Verbosity level
+  -w [ --log-to-stderr ]                Write log in stderr
+  --json-search-tree arg                JSON search tree path
+  --memory-limit arg                    Memory limit in mebibytes (default: 
+                                        unlimited)
+  --reduce arg                          enable/disable instance reduction 
+                                        (preprocessing)
+  --linear-programming-solver arg       set linear programming solver
+  --optimization-mode arg               set optimization mode
+  --use-dual-feasible-functions arg     force running the dual feasible 
+                                        functions bound/infeasibility check 
+                                        even if the instance has more items 
+                                        than the default criterion allows
+  --use-tree-search arg                 enable tree search algorithm
+  --use-tree-search-maximal-spaces arg  enable tree search with maximal spaces
+  --use-sequential-value-correction arg enable sequential-value-correction
+  --use-column-generation arg           enable column-generation
+  --use-dichotomic-search arg           enable dichotomic search
+  --sequential-value-correction-restrict-bin-types arg
+  --sequential-value-correction-scarce-item-types-profit-factor-exponent arg
+  --sequential-value-correction-initial-profit-relative-space-factor arg
+  --sequential-value-correction-minimum-fill-rate-spread arg
+  --sequential-value-correction-maximum-number-of-iterations-without-improvement arg
+  --column-generation-subproblem-tree-search-queue-size arg
+                                        set column generation subproblem queue 
+                                        size
+  --column-generation-subproblem-tree-search-maximal-spaces-queue-size arg
+                                        set column generation subproblem 
+                                        maximal spaces queue size
+  --post-process-last-bin-maximum-number-of-items arg
+                                        re-optimize the last bin in the 
+                                        post-process only if it contains fewer 
+                                        items
+  --not-anytime-tree-search-queue-size arg
+  --not-anytime-tree-search-maximal-spaces-queue-size arg
+  --not-anytime-sequential-value-correction-subproblem-tree-search-queue-size arg
+  --not-anytime-sequential-value-correction-subproblem-tree-search-maximal-spaces-queue-size arg
+  --not-anytime-sequential-value-correction-number-of-iterations arg
+  --not-anytime-dichotomic-search-subproblem-tree-search-queue-size arg
+  --group-identical-bins arg
+

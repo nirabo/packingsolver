@@ -3,6 +3,7 @@ enable_testing()
 include(GoogleTest)
 
 add_subdirectory(algorithms)
+add_subdirectory(cli)
 add_subdirectory(box)
 add_subdirectory(formatter)
 add_subdirectory(boxstacks)

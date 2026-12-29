@@ -1,0 +1,169 @@
+Missing --input or --items.
+Allowed options:
+  -h                                    Produce help message
+  --input arg                           Input path (JSON format; alternative to
+                                        --items/--bins/--defects/--parameters, 
+                                        required for instances using resources)
+  -i [ --items ] arg                    Items path
+  -b [ --bins ] arg                     Bins path
+  -d [ --defects ] arg                  Defects path
+  --parameters arg                      Parameters path
+  --bin-infinite-x 
+  --bin-infinite-y 
+  --bin-infinite-copies 
+  --bin-unweighted 
+  --item-infinite-copies 
+  --item-multiply-copies arg
+  --unweighted 
+  --no-item-rotation 
+  -f [ --objective ] arg                Objective
+  -p [ --predefined ] arg
+  --number-of-stages arg
+  --number-of-stages-unlimited 
+  --cut-type arg
+  --first-stage-orientation arg
+  --min1cut arg
+  --minimum-distance-1-cuts arg
+  --max1cut arg
+  --maximum-distance-1-cuts arg
+  --min2cut arg
+  --minimum-distance-2-cuts arg
+  --max2cut arg
+  --maximum-distance-2-cuts arg
+  --min-waste arg
+  --minimum-waste-length arg
+  --maximum-number-1-cuts arg
+  --maximum-number-2-cuts arg
+  --cut-through-defects arg
+  --cut-thickness arg
+  --leftover-value-type arg             Leftover value type (variable-sized-bin
+                                        -packing-with-leftovers): squared-area,
+                                        depth
+  --fixed-cutting-costs arg
+  --variable-cutting-costs arg
+  --waste-cost arg
+  -o [ --output ] arg                   Output path
+  -c [ --certificate ] arg              Certificate path
+  -l [ --log ] arg                      Log path
+  --column-generation-messages arg      Path of the file to write the messages 
+                                        of the column generation to
+  --milp-logs-prefix arg                Prefix of the files to write the logs 
+                                        of the MILP solver to
+  --dual-pricing-instances-prefix arg   Prefix of the files to export the 
+                                        instances of the dual pricing calls of 
+                                        the column generation to
+  -t [ --time-limit ] arg               Time limit in seconds
+  -s [ --seed ] arg                     Seed (not used)
+  -e [ --only-write-at-the-end ]        Only write output and certificate files
+                                        at the end
+  -v [ --verbosity-level ] arg          Verbosity level
+  -w [ --log2stderr ]                   Write log in stderr
+  --json-search-tree arg                JSON search tree path
+  --memory-limit arg                    Memory limit in mebibytes (default: 
+                                        unlimited)
+  --linear-programming-solver arg       set linear programming solver
+  --optimization-mode arg               set optimization mode
+  --reduce arg                          enable/disable instance reduction 
+                                        (preprocessing)
+  --use-dual-feasible-functions arg     force running the dual feasible 
+                                        functions bound/infeasibility check 
+                                        even if the instance has more items 
+                                        than the default criterion allows
+  --use-tree-search arg                 enable tree search algorithm
+  --tree-search-guides arg              set the guides of the tree search 
+                                        algorithm
+  --tree-search-growth-factors arg      set the queue growth factors of the 
+                                        tree search algorithm
+  --use-tree-search-maximal-spaces arg  enable tree search maximal spaces 
+                                        algorithm
+  --use-column-generation-strips arg    enable column generation strips 
+                                        algorithm
+  --use-sequential-strips-onedimensional arg
+                                        enable sequential strips onedimensional
+                                        algorithm
+  --use-tree-search-hypergraph-infinite-copies arg
+                                        enable tree search hypergraph (infinite
+                                        copies) algorithm
+  --use-tree-search-hypergraph arg      enable tree search hypergraph algorithm
+  --tree-search-hypergraph-start-at-knapsack-goal arg
+                                        start the thresholds of the tree search
+                                        hypergraph algorithm at the knapsack 
+                                        goal
+  --tree-search-hypergraph-use-widening arg
+                                        run widening searches at the knapsack 
+                                        goal in the tree search hypergraph 
+                                        algorithm
+  --use-milp-three-spaces arg           enable MILP three spaces algorithm
+  --milp-three-spaces-disable-heuristics arg
+                                        disable the heuristics of the MILP 
+                                        solver in the MILP three spaces 
+                                        algorithm
+  --use-milp-two-staged arg             enable MILP two-staged algorithm
+  --milp-two-staged-disable-heuristics arg
+                                        disable the heuristics of the MILP 
+                                        solver in the MILP two-staged algorithm
+  --use-benders-decomposition arg       enable Benders decomposition algorithm
+  --use-single-bin-feasibility arg      enable the single bin feasibility 
+                                        algorithm
+  --use-sequential-value-correction arg enable sequential-value-correction
+  --use-column-generation arg           enable column-generation
+  --use-dichotomic-search arg           enable dichotomic search
+  --sequential-value-correction-restrict-bin-types arg
+  --sequential-value-correction-scarce-item-types-profit-factor-exponent arg
+  --sequential-value-correction-initial-profit-relative-space-factor arg
+  --sequential-value-correction-minimum-fill-rate-spread arg
+  --sequential-value-correction-maximum-number-of-iterations-without-improvement arg
+  --column-generation-subproblem-tree-search-queue-size arg
+                                        set column generation subproblem queue 
+                                        size
+  --column-generation-intensified-subproblem-tree-search-queue-size arg
+                                        set column generation intensified 
+                                        subproblem queue size
+  --column-generation-subproblem-tree-search-maximal-spaces-queue-size arg
+                                        set column generation subproblem 
+                                        maximal spaces queue size
+  --column-generation-intensified-subproblem-tree-search-maximal-spaces-queue-size arg
+                                        set column generation intensified 
+                                        subproblem maximal spaces queue size
+  --column-generation-intensified-subproblem-use-milp-three-spaces arg
+                                        use the MILP three spaces algorithm in 
+                                        the column generation intensified 
+                                        subproblems
+  --column-generation-intensified-subproblem-use-column-generation-strips arg
+                                        use the column generation strips 
+                                        algorithm in the column generation 
+                                        intensified subproblems
+  --column-generation-intensified-subproblem-tree-search-hypergraph-number-of-operations-per-item arg
+                                        set column generation intensified 
+                                        subproblem tree search hypergraph 
+                                        number of operations per item
+  --column-generation-intensified-subproblem-tree-search-hypergraph-infinite-copies-maximum-array-size arg
+                                        set column generation intensified 
+                                        subproblem tree search hypergraph 
+                                        infinite copies maximum array size
+  --column-generation-subproblem-use-tree-search-hypergraph arg
+                                        use the tree search hypergraph 
+                                        algorithm in the column generation 
+                                        subproblems
+  --column-generation-maximum-number-of-node-cutting-plane-iterations arg
+                                        set the maximum number of cutting-plane
+                                        iterations at the nodes of the column 
+                                        generation other than the root
+  --column-generation-subproblem-tree-search-hypergraph-number-of-operations-per-item arg
+  --not-anytime-tree-search-queue-size arg
+  --not-anytime-tree-search-maximal-spaces-queue-size arg
+  --not-anytime-sequential-value-correction-subproblem-tree-search-queue-size arg
+  --not-anytime-sequential-value-correction-subproblem-tree-search-maximal-spaces-queue-size arg
+  --not-anytime-sequential-value-correction-number-of-iterations arg
+  --not-anytime-column-generation-strips-automatic-stop-factor arg
+  --sequential-value-correction-column-generation-strips-minimum-queue-size arg
+  --sequential-value-correction-tree-search-hypergraph-minimum-queue-size arg
+  --sequential-value-correction-tree-search-hypergraph-infinite-copies-minimum-queue-size arg
+  --not-anytime-column-generation-strips-automatic-stop-minimum-number-of-nodes arg
+  --not-anytime-tree-search-hypergraph-infinite-copies-maximum-array-size arg
+  --not-anytime-dichotomic-search-subproblem-tree-search-queue-size arg
+  --not-anytime-tree-search-hypergraph-number-of-operations-per-item arg
+  --minimize-number-of-stages arg
+  --group-identical-bins arg
+  --sort-subplates arg
+

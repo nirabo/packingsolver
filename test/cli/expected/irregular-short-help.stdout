@@ -1,0 +1,138 @@
+Allowed options:
+  -h                                    Produce help message
+  -i [ --input ] arg                    Input path
+  -f [ --objective ] arg                Objective
+  --item-bin-minimum-spacing arg        Item-bin minimum spacing
+  --item-item-minimum-spacing arg       Item-item minimum spacing
+  --leftover-mode arg                   set leftover mode
+  --leftover-value-type arg             Leftover value type (bin-packing-with-l
+                                        eftovers): area, depth
+  --leftover-all-bins arg               also compare the leftover values of all
+                                        the bins
+  --bin-unweighted 
+  --unweighted 
+  --continuous-rotations 
+  -o [ --output ] arg                   Output path
+  -c [ --certificate ] arg              Certificate path
+  -l [ --log ] arg                      Log path
+  --column-generation-messages arg      Path of the file to write the messages 
+                                        of the column generation to
+  --milp-logs-prefix arg                Prefix of the files to write the logs 
+                                        of the MILP solver to
+  --dual-pricing-instances-prefix arg   Prefix of the files to export the 
+                                        instances of the dual pricing calls of 
+                                        the column generation to
+  -t [ --time-limit ] arg               Time limit in seconds
+  -s [ --seed ] arg                     Seed
+  -e [ --only-write-at-the-end ]        Only write output and certificate files
+                                        at the end
+  -v [ --verbosity-level ] arg          Verbosity level
+  -w [ --log2stderr ]                   Write log in stderr
+  --json-search-tree arg                JSON search tree path
+  --memory-limit arg                    Memory limit in mebibytes (default: 
+                                        unlimited)
+  --linear-programming-solver arg       set linear programming solver
+  --optimization-mode arg               set optimization mode
+  --use-tree-search arg                 enable tree search algorithm
+  --use-tree-search-periodic-packing arg
+                                        enable tree search periodic packing 
+                                        algorithm
+  --use-tree-search-maximal-spaces arg  enable tree search maximal spaces 
+                                        algorithm
+  --use-milp-raster arg                 enable MILP raster algorithm
+  --use-local-search-linear-programming arg
+                                        enable local search algorithm with the 
+                                        linear programming engine
+  --use-local-search-nonlinear-programming arg
+                                        enable local search algorithm with the 
+                                        nonlinear programming engine (requires 
+                                        Knitro)
+  --use-local-search-direct-trigonometry arg
+                                        enable local search algorithm with the 
+                                        direct trigonometry engine
+  --use-local-search-black-box-optimization arg
+                                        enable local search algorithm with the 
+                                        black-box optimization engine (requires
+                                        Knitro)
+  --local-search-weighting-scheme arg   set the weighting scheme of the local 
+                                        search: multiplicative, additive
+  --use-sequential-value-correction arg enable sequential-value-correction
+  --use-column-generation arg           enable column-generation
+  --use-benders-decomposition arg       enable Benders decomposition algorithm
+  --benders-decomposition-use-tree-search-relative-positions arg
+                                        use the tree search on relative 
+                                        positions in the subproblems of the 
+                                        Benders decomposition algorithm
+  --tree-search-maximal-spaces-use-sequential-feasibility arg
+                                        solve the open dimension and bin 
+                                        packing with leftovers objectives with 
+                                        the tree search maximal spaces 
+                                        algorithm through the sequential 
+                                        feasibility algorithm
+  --benders-decomposition-bottom-up-maximum-number-of-subproblem-solves arg
+                                        maximum number of subproblem solves of 
+                                        the bottom-up enumeration of the 
+                                        minimal infeasible subsets of a bin in 
+                                        the Benders decomposition algorithm (0 
+                                        disables it)
+  --benders-decomposition-bottom-up-maximum-number-of-cuts arg
+                                        maximum number of cuts of the bottom-up
+                                        enumeration of the minimal infeasible 
+                                        subsets of a bin in the Benders 
+                                        decomposition algorithm
+  --benders-decomposition-use-lifting arg
+                                        lift the no-good cuts of the Benders 
+                                        decomposition algorithm
+  --use-tree-search-relative-positions arg
+                                        use the tree search on relative 
+                                        positions (Feasibility objective with a
+                                        single bin, open dimension objectives)
+  --use-global-nonlinear-programming arg
+                                        use the global nonlinear programming 
+                                        algorithm (Feasibility objective with a
+                                        single convex bin; requires SCIP)
+  --use-dichotomic-search arg           enable dichotomic search
+  --reduce arg                          enable/disable instance reduction 
+                                        (preprocessing)
+  --initial-maximum-approximation-ratio arg
+                                        initial maximum approximation ratio
+  --maximum-approximation-ratio-factor arg
+                                        decrease factor for the maximum 
+                                        approximation ratio
+  --minimum-maximum-approximation-ratio arg
+                                        minimum value of the maximum 
+                                        approximation ratio when it decreases
+  --sequential-value-correction-restrict-bin-types arg
+  --sequential-value-correction-scarce-item-types-profit-factor-exponent arg
+  --sequential-value-correction-initial-profit-relative-space-factor arg
+  --sequential-value-correction-minimum-fill-rate-spread arg
+  --sequential-value-correction-maximum-number-of-iterations-without-improvement arg
+  --column-generation-subproblem-tree-search-queue-size arg
+                                        set column generation subproblem queue 
+                                        size
+  --post-process-last-bin-maximum-number-of-items arg
+                                        re-optimize the last bin in the 
+                                        post-process only if it contains fewer 
+                                        items
+  --not-anytime-maximum-approximation-ratio arg
+  --not-anytime-tree-search-queue-size arg
+  --not-anytime-tree-search-periodic-packing-queue-size arg
+  --not-anytime-tree-search-maximal-spaces-queue-size arg
+  --not-anytime-sequential-value-correction-subproblem-tree-search-queue-size arg
+  --not-anytime-sequential-value-correction-number-of-iterations arg
+  --not-anytime-local-search-maximum-number-of-failed-separations arg
+  --not-anytime-local-search-maximum-number-of-moves-factor arg
+  --anytime-sequential-value-correction-subproblem-tree-search-initial-queue-size arg
+  --anytime-sequential-value-correction-subproblem-tree-search-periodic-packing-initial-queue-size arg
+  --anytime-sequential-value-correction-subproblem-tree-search-maximal-spaces-initial-queue-size arg
+  --anytime-sequential-value-correction-subproblem-local-search-initial-maximum-number-of-moves-factor arg
+  --not-anytime-sequential-value-correction-subproblem-tree-search-periodic-packing-queue-size arg
+  --not-anytime-sequential-value-correction-subproblem-tree-search-maximal-spaces-queue-size arg
+  --not-anytime-sequential-value-correction-subproblem-local-search-maximum-number-of-moves-factor arg
+  --not-anytime-dichotomic-search-subproblem-tree-search-queue-size arg
+  --dichotomic-search-sequential-value-correction-minimum-queue-size arg
+  --group-identical-bins arg
+  --anchor arg
+  --anchor-x-weight arg
+  --anchor-y-weight arg
+

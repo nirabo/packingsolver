@@ -1,0 +1,22 @@
+# Characterization fixtures for the six CLI drivers.
+# Smoke command shape (ARG1/ARG2 vary by family):
+#   packingsolver_<family> <ARG1> <ARG2> --optimization-mode not-anytime-deterministic --verbosity-level 0 --output <tmp>/output.json
+#
+# family              ARG1       ARG2 (relative to repository root)
+box                   --items    data/box/tests/open_dimension_x_4_different_items_xz
+boxstacks             --items    data/boxstacks/tests/bin_packing_lift_item_dimensions
+rectangle             --items    data/rectangle/tests/knapsack_all_items_fit_exactly
+rectangleguillotine   --items    data/rectangleguillotine/tests/knapsack_uo
+irregular             --input    data/irregular/tests/bin_packing_squares.json
+onedimensional        --items    data/onedimensional/tests/bin_packing_item_item_minimum_spacing
+#
+# Golden cases per family:
+#   -h      -> expected/<family>-short-help.{stdout,stderr}, exit 1
+#   --help  -> expected/<family>-long-help.{stdout,stderr}, exit 1
+#   (none)  -> expected/<family>-missing.{stdout,stderr}, exit 1
+#
+# Note: the current CLI registers -h as a short-only option (",h") while main
+# tests vm.count("help"); therefore -h currently falls through to the
+# missing-input path (or required-option path for irregular) and --help is an
+# unrecognized option. Both behaviors are pinned here as the characterization
+# baseline and must be preserved by the refactoring.
