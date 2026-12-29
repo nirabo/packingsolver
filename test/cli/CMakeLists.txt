@@ -65,7 +65,19 @@ target_include_directories(PackingSolver_cli_args_test PRIVATE
     ${PROJECT_SOURCE_DIR}/src)
 target_link_libraries(PackingSolver_cli_args_test
     PackingSolver_box
+    Boost::filesystem
     Boost::program_options
     GTest::gtest_main)
 gtest_discover_tests(PackingSolver_cli_args_test
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+
+add_executable(PackingSolver_cli_input_test cli_input_test.cpp)
+target_include_directories(PackingSolver_cli_input_test PRIVATE
+    ${PROJECT_SOURCE_DIR}/src)
+target_link_libraries(PackingSolver_cli_input_test
+    PackingSolver_box
+    Boost::filesystem
+    Boost::program_options
+    GTest::gtest_main)
+gtest_discover_tests(PackingSolver_cli_input_test
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})

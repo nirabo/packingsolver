@@ -2,8 +2,12 @@
 
 #include "packingsolver/algorithms/common.hpp"
 
+#include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
 
+#include <iostream>
+#include <ostream>
+#include <stdexcept>
 #include <string>
 
 namespace packingsolver
@@ -61,6 +65,178 @@ void read_common_parameters(
                 output.solution_pool.best().write(certificate_path);
         };
     }
+}
+
+/** Apply the two unweighted builder flags shared by every CLI. */
+template <typename InstanceBuilder>
+void apply_unweighted_builder_flags(
+        InstanceBuilder& instance_builder,
+        const boost::program_options::variables_map& vm)
+{
+    if (vm.count("unweighted"))
+        instance_builder.set_item_types_unweighted();
+    if (vm.count("bin-unweighted"))
+        instance_builder.set_bin_types_unweighted();
+}
+
+/** Read defects when a family supports them. */
+template <typename InstanceBuilder>
+void read_optional_defects(
+        InstanceBuilder& instance_builder,
+        const boost::program_options::variables_map& vm,
+        const std::string& instance_path)
+{
+    if (vm.count("defects")) {
+        instance_builder.read_defects(vm["defects"].as<std::string>());
+    } else if (boost::filesystem::is_regular_file(instance_path + "defects.csv")) {
+        instance_builder.read_defects(instance_path + "defects.csv");
+    }
+}
+
+/** Builder flags for the box and box-stacks CLIs. */
+struct BoxInputHook
+{
+    template <typename InstanceBuilder>
+    void operator()(
+            InstanceBuilder& instance_builder,
+            const boost::program_options::variables_map& vm,
+            const std::string&) const
+    {
+        if (vm.count("bin-infinite-x"))
+            instance_builder.set_bin_types_infinite_x();
+        if (vm.count("bin-infinite-y"))
+            instance_builder.set_bin_types_infinite_y();
+        if (vm.count("bin-infinite-copies"))
+            instance_builder.set_bin_types_infinite_copies();
+        if (vm.count("item-infinite-copies"))
+            instance_builder.set_item_types_infinite_copies();
+        if (vm.count("no-item-rotation"))
+            instance_builder.set_item_types_oriented();
+        apply_unweighted_builder_flags(instance_builder, vm);
+        if (vm.count("item-profits-auto"))
+            instance_builder.set_item_types_profits_auto();
+    }
+};
+
+/** Box-stacks reads defects and then applies the same flags as box. */
+struct BoxStacksInputHook
+{
+    template <typename InstanceBuilder>
+    void operator()(
+            InstanceBuilder& instance_builder,
+            const boost::program_options::variables_map& vm,
+            const std::string& instance_path) const
+    {
+        read_optional_defects(instance_builder, vm, instance_path);
+        BoxInputHook()(instance_builder, vm, instance_path);
+    }
+};
+
+/** Builder flags for the rectangle and rectangle-guillotine CLIs. */
+struct RectangleInputHook
+{
+    template <typename InstanceBuilder>
+    void operator()(
+            InstanceBuilder& instance_builder,
+            const boost::program_options::variables_map& vm,
+            const std::string& instance_path) const
+    {
+        read_optional_defects(instance_builder, vm, instance_path);
+        if (vm.count("item-multiply-copies"))
+            instance_builder.multiply_item_types_copies(
+                    vm["item-multiply-copies"].as<ItemPos>());
+        if (vm.count("bin-infinite-x"))
+            instance_builder.set_bin_types_infinite_x();
+        if (vm.count("bin-infinite-y"))
+            instance_builder.set_bin_types_infinite_y();
+        if (vm.count("bin-infinite-copies"))
+            instance_builder.set_bin_types_infinite_copies();
+        if (vm.count("item-infinite-copies"))
+            instance_builder.set_item_types_infinite_copies();
+        if (vm.count("no-item-rotation"))
+            instance_builder.set_item_types_oriented();
+        apply_unweighted_builder_flags(instance_builder, vm);
+    }
+};
+
+using RectangleguillotineInputHook = RectangleInputHook;
+
+/** Builder flags for the one-dimensional CLI. */
+struct OneDimensionalInputHook
+{
+    template <typename InstanceBuilder>
+    void operator()(
+            InstanceBuilder& instance_builder,
+            const boost::program_options::variables_map& vm,
+            const std::string&) const
+    {
+        if (vm.count("bin-infinite-copies"))
+            instance_builder.set_bin_types_infinite_copies();
+        if (vm.count("item-infinite-copies"))
+            instance_builder.set_item_types_infinite_copies();
+        apply_unweighted_builder_flags(instance_builder, vm);
+    }
+};
+
+/**
+ * Read an instance for the CSV-based CLIs.
+ *
+ * Returns false after printing the missing-input message when neither
+ * '--input' nor '--items' is present. The error message for an unresolvable
+ * items path is supplied by the caller so FUNC_SIGNATURE keeps naming main.
+ */
+template <typename InstanceBuilder, typename Hook>
+bool read_csv_instance(
+        InstanceBuilder& instance_builder,
+        const boost::program_options::variables_map& vm,
+        std::ostream& os,
+        const boost::program_options::options_description& desc,
+        const std::string& invalid_path_error,
+        Hook hook)
+{
+    if (vm.count("input")) {
+        instance_builder.read(vm["input"].as<std::string>());
+        return true;
+    }
+    if (!vm.count("items")) {
+        os << "Missing --input or --items." << std::endl
+            << desc << std::endl;
+        return false;
+    }
+
+    std::string instance_path = vm["items"].as<std::string>();
+    if (boost::filesystem::is_regular_file(instance_path)) {
+        instance_path = "";
+    } else if (boost::filesystem::is_regular_file(instance_path + "_items.csv")) {
+        instance_path = instance_path + "_";
+    } else if (boost::filesystem::is_regular_file(instance_path + "items.csv")) {
+        instance_path = instance_path;
+    } else if (boost::filesystem::is_regular_file(instance_path + "/items.csv")) {
+        instance_path = instance_path + "/";
+    } else {
+        throw std::invalid_argument(invalid_path_error);
+    }
+
+    if (instance_path.empty()) {
+        instance_builder.read_item_types(vm["items"].as<std::string>());
+    } else {
+        instance_builder.read_item_types(instance_path + "items.csv");
+    }
+
+    if (vm.count("bins")) {
+        instance_builder.read_bin_types(vm["bins"].as<std::string>());
+    } else {
+        instance_builder.read_bin_types(instance_path + "bins.csv");
+    }
+
+    hook(instance_builder, vm, instance_path);
+
+    if (vm.count("parameters")) {
+        instance_builder.read_parameters(vm["parameters"].as<std::string>());
+    } else if (boost::filesystem::is_regular_file(instance_path + "parameters.csv")) {
+        instance_builder.read_parameters(instance_path + "parameters.csv");
+    }
+    return true;
 }
 
 /** Box-specific parameter fields. */

@@ -129,10 +129,7 @@ int main(int argc, char *argv[])
             instance_builder.set_leftover_value_type(vm["leftover-value-type"].as<LeftoverValueType>());
         if (vm.count("leftover-all-bins"))
             instance_builder.set_leftover_all_bins(vm["leftover-all-bins"].as<bool>());
-        if (vm.count("unweighted"))
-            instance_builder.set_item_types_unweighted();
-        if (vm.count("bin-unweighted"))
-            instance_builder.set_bin_types_unweighted();
+        core::cli::apply_unweighted_builder_flags(instance_builder, vm);
         if (vm.count("continuous-rotations"))
             instance_builder.set_item_types_continuous_rotations();
 

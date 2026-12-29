@@ -87,6 +87,7 @@ if(PACKINGSOLVER_BUILD_MAIN)
         main.cpp)
     target_link_libraries(PackingSolver_irregular_main PUBLIC
         PackingSolver_irregular
+        Boost::filesystem
         Boost::program_options)
     set_target_properties(PackingSolver_irregular_main PROPERTIES OUTPUT_NAME "packingsolver_irregular")
     install(TARGETS PackingSolver_irregular_main)

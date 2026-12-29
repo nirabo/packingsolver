@@ -4,12 +4,10 @@
 #include "core/cli.hpp"
 
 #include <boost/program_options.hpp>
-#include <boost/filesystem.hpp>
 
 using namespace packingsolver;
 using namespace packingsolver::boxstacks;
 namespace po = boost::program_options;
-namespace fs = boost::filesystem;
 
 int main(int argc, char *argv[])
 {
@@ -89,65 +87,13 @@ int main(int argc, char *argv[])
         // Build instance.
 
         InstanceBuilder instance_builder;
-        if (vm.count("input")) {
-            instance_builder.read(vm["input"].as<std::string>());
-        } else if (vm.count("items")) {
-            std::string instance_path = vm["items"].as<std::string>();
-            if (fs::is_regular_file(instance_path)) {
-                instance_path = "";
-            } else if (fs::is_regular_file(instance_path + "_items.csv")) {
-                instance_path = instance_path + "_";
-            } else if (fs::is_regular_file(instance_path + "items.csv")) {
-                instance_path = instance_path;
-            } else if (fs::is_regular_file(instance_path + "/items.csv")) {
-                instance_path = instance_path + "/";
-            } else {
-                throw std::invalid_argument(FUNC_SIGNATURE);
-            }
-
-            if (instance_path.empty()) {
-                instance_builder.read_item_types(vm["items"].as<std::string>());
-            } else {
-                instance_builder.read_item_types(instance_path + "items.csv");
-            }
-
-            if (vm.count("bins")) {
-                instance_builder.read_bin_types(vm["bins"].as<std::string>());
-            } else {
-                instance_builder.read_bin_types(instance_path + "bins.csv");
-            }
-
-            if (vm.count("defects")) {
-                instance_builder.read_defects(vm["defects"].as<std::string>());
-            } else if (fs::is_regular_file(instance_path + "defects.csv")) {
-                instance_builder.read_defects(instance_path + "defects.csv");
-            }
-
-            if (vm.count("bin-infinite-x"))
-                instance_builder.set_bin_types_infinite_x();
-            if (vm.count("bin-infinite-y"))
-                instance_builder.set_bin_types_infinite_y();
-            if (vm.count("bin-infinite-copies"))
-                instance_builder.set_bin_types_infinite_copies();
-            if (vm.count("item-infinite-copies"))
-                instance_builder.set_item_types_infinite_copies();
-            if (vm.count("no-item-rotation"))
-                instance_builder.set_item_types_oriented();
-            if (vm.count("unweighted"))
-                instance_builder.set_item_types_unweighted();
-            if (vm.count("bin-unweighted"))
-                instance_builder.set_bin_types_unweighted();
-            if (vm.count("item-profits-auto"))
-                instance_builder.set_item_types_profits_auto();
-
-            if (vm.count("parameters")) {
-                instance_builder.read_parameters(vm["parameters"].as<std::string>());
-            } else if (fs::is_regular_file(instance_path + "parameters.csv")) {
-                instance_builder.read_parameters(instance_path + "parameters.csv");
-            }
-        } else {
-            std::cout << "Missing --input or --items." << std::endl
-                << desc << std::endl;
+        if (!core::cli::read_csv_instance(
+                    instance_builder,
+                    vm,
+                    std::cout,
+                    desc,
+                    FUNC_SIGNATURE,
+                    core::cli::BoxStacksInputHook())) {
             return 1;
         }
 
