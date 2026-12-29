@@ -9,18 +9,25 @@ using namespace packingsolver;
 using namespace packingsolver::irregular;
 namespace po = boost::program_options;
 
-int main(int argc, char *argv[])
+namespace
 {
-    try {
-        // Parse program options
-        po::options_description desc("Allowed options");
+
+struct IrregularCli
+{
+    using Instance = irregular::Instance;
+    using Solution = irregular::Solution;
+    using Output = irregular::Output;
+    using OptimizeParameters = irregular::OptimizeParameters;
+    using InstanceBuilder = irregular::InstanceBuilder;
+    using ParametersHook = core::cli::IrregularHook;
+    using UsesCsvInput = std::false_type;
+
+    static void register_options(po::options_description& desc)
+    {
         desc.add_options()
             (",h", "Produce help message")
-
             ("input,i", po::value<std::string>()->required(), "Input path")
-
             ("objective,f", po::value<Objective>(), "Objective")
-
             ("item-bin-minimum-spacing", po::value<LengthDbl>(), "Item-bin minimum spacing")
             ("item-item-minimum-spacing", po::value<LengthDbl>(), "Item-item minimum spacing")
             ("leftover-mode", po::value<LeftoverMode>(), "set leftover mode")
@@ -29,22 +36,24 @@ int main(int argc, char *argv[])
             ("bin-unweighted", "")
             ("unweighted", "")
             ("continuous-rotations", "")
+            ;
 
-            ("output,o", po::value<std::string>(), "Output path")
-            ("certificate,c", po::value<std::string>(), "Certificate path")
-            ("log,l", po::value<std::string>(), "Log path")
+        core::cli::add_output_log_options(desc);
+
+        desc.add_options()
             ("column-generation-messages,", po::value<std::string>(), "Path of the file to write the messages of the column generation to")
             ("milp-logs-prefix,", po::value<std::string>(), "Prefix of the files to write the logs of the MILP solver to")
             ("dual-pricing-instances-prefix,", po::value<std::string>(), "Prefix of the files to export the instances of the dual pricing calls of the column generation to")
-            ("time-limit,t", po::value<double>(), "Time limit in seconds")
-            ("seed,s", po::value<Seed>(), "Seed")
-            ("only-write-at-the-end,e", "Only write output and certificate files at the end")
-            ("verbosity-level,v", po::value<int>(), "Verbosity level")
+            ;
+
+        core::cli::add_run_control_options(
+                desc,
+                "Seed");
+
+        desc.add_options()
             ("log2stderr,w", "Write log in stderr")
             ("json-search-tree", po::value<std::string>(), "JSON search tree path")
-
             ("memory-limit,", po::value<Megabytes>(), "Memory limit in mebibytes (default: unlimited)")
-
             ("linear-programming-solver,", po::value<columngenerationsolver::SolverName>(), "set linear programming solver")
             ("optimization-mode,", po::value<OptimizationMode>(), "set optimization mode")
             ("use-tree-search,", po::value<bool>(), "enable tree search algorithm")
@@ -71,12 +80,11 @@ int main(int argc, char *argv[])
             ("initial-maximum-approximation-ratio,", po::value<double>(), "initial maximum approximation ratio")
             ("maximum-approximation-ratio-factor,", po::value<double>(), "decrease factor for the maximum approximation ratio")
             ("minimum-maximum-approximation-ratio,", po::value<double>(), "minimum value of the maximum approximation ratio when it decreases")
-            ("sequential-value-correction-restrict-bin-types,", po::value<bool>(), "")
-            ("sequential-value-correction-scarce-item-types-profit-factor-exponent,", po::value<double>(), "")
-            ("sequential-value-correction-initial-profit-relative-space-factor,", po::value<double>(), "")
-            ("sequential-value-correction-minimum-fill-rate-spread,", po::value<double>(), "")
-            ("sequential-value-correction-maximum-number-of-iterations-without-improvement,", po::value<Counter>(), "")
-            ("column-generation-subproblem-tree-search-queue-size,", po::value<NodeId>(), "set column generation subproblem queue size")
+            ;
+
+        core::cli::add_sequential_value_correction_options(desc);
+
+        desc.add_options()
             ("post-process-last-bin-maximum-number-of-items,", po::value<ItemPos>(), "re-optimize the last bin in the post-process only if it contains fewer items")
             ("not-anytime-maximum-approximation-ratio,", po::value<double>(), "")
             ("not-anytime-tree-search-queue-size,", po::value<Counter>(), "")
@@ -95,30 +103,17 @@ int main(int argc, char *argv[])
             ("not-anytime-sequential-value-correction-subproblem-local-search-maximum-number-of-moves-factor,", po::value<Counter>(), "")
             ("not-anytime-dichotomic-search-subproblem-tree-search-queue-size,", po::value<Counter>(), "")
             ("dichotomic-search-sequential-value-correction-minimum-queue-size,", po::value<NodeId>(), "")
-
             ("group-identical-bins,", po::value<bool>(), "")
-
             ("anchor,", po::value<bool>(), "")
             ("anchor-x-weight,", po::value<double>(), "")
             ("anchor-y-weight,", po::value<double>(), "")
             ;
-        po::variables_map vm;
-        po::store(po::parse_command_line(argc, argv, desc), vm);
-        if (vm.count("help")) {
-            std::cout << desc << std::endl;;
-            return 1;
-        }
-        try {
-            po::notify(vm);
-        } catch (const po::required_option& e) {
-            std::cout << desc << std::endl;;
-            return 1;
-        }
+    }
 
-        InstanceBuilder instance_builder;
-
-        instance_builder.read(vm["input"].as<std::string>());
-
+    static void configure_builder(
+            InstanceBuilder& instance_builder,
+            const po::variables_map& vm)
+    {
         if (vm.count("objective"))
             instance_builder.set_objective(vm["objective"].as<Objective>());
         if (vm.count("item-item-minimum-spacing"))
@@ -132,27 +127,14 @@ int main(int argc, char *argv[])
         core::cli::apply_unweighted_builder_flags(instance_builder, vm);
         if (vm.count("continuous-rotations"))
             instance_builder.set_item_types_continuous_rotations();
+    }
 
-        Instance instance = instance_builder.build();
-
-        //for (ItemTypeId item_type_id = 0;
-        //        item_type_id < instance.number_of_item_types();
-        //        ++item_type_id) {
-        //    instance.item_type(item_type_id).write_svg("item_type_" + std::to_string(item_type_id) + ".svg");
-        //}
-        //instance.write(vm["input"].as<std::string>() + "_tmp.json");
-
-        OptimizeParameters parameters;
-        core::cli::read_parameters<Instance, Solution, irregular::Output>(
-                parameters, vm, core::cli::IrregularHook());
-        if (vm.count("linear-programming-solver"))
-            parameters.linear_programming_solver_name = vm["linear-programming-solver"].as<columngenerationsolver::SolverName>();
-        if (vm.count("optimization-mode"))
-            parameters.optimization_mode = vm["optimization-mode"].as<OptimizationMode>();
+    static void configure_parameters(
+            OptimizeParameters& parameters,
+            const po::variables_map& vm)
+    {
         if (vm.count("seed"))
             parameters.seed = vm["seed"].as<Seed>();
-        if (vm.count("memory-limit"))
-            parameters.memory_limit_megabytes = vm["memory-limit"].as<Megabytes>();
 
         if (vm.count("use-tree-search"))
             parameters.use_tree_search = vm["use-tree-search"].as<bool>();
@@ -192,8 +174,6 @@ int main(int argc, char *argv[])
             parameters.use_global_nonlinear_programming = vm["use-global-nonlinear-programming"].as<bool>();
         if (vm.count("use-dichotomic-search"))
             parameters.use_dichotomic_search = vm["use-dichotomic-search"].as<bool>();
-        if (vm.count("reduce"))
-            parameters.reduction_parameters.reduce = vm["reduce"].as<bool>();
 
         if (vm.count("initial-maximum-approximation-ratio"))
             parameters.initial_maximum_approximation_ratio = vm["initial-maximum-approximation-ratio"].as<double>();
@@ -201,18 +181,6 @@ int main(int argc, char *argv[])
             parameters.maximum_approximation_ratio_factor = vm["maximum-approximation-ratio-factor"].as<double>();
         if (vm.count("minimum-maximum-approximation-ratio"))
             parameters.minimum_maximum_approximation_ratio = vm["minimum-maximum-approximation-ratio"].as<double>();
-        if (vm.count("sequential-value-correction-restrict-bin-types"))
-            parameters.sequential_value_correction_restrict_bin_types = vm["sequential-value-correction-restrict-bin-types"].as<bool>();
-        if (vm.count("sequential-value-correction-scarce-item-types-profit-factor-exponent"))
-            parameters.sequential_value_correction_scarce_item_types_profit_factor_exponent = vm["sequential-value-correction-scarce-item-types-profit-factor-exponent"].as<double>();
-        if (vm.count("sequential-value-correction-initial-profit-relative-space-factor"))
-            parameters.sequential_value_correction_initial_profit_relative_space_factor = vm["sequential-value-correction-initial-profit-relative-space-factor"].as<double>();
-        if (vm.count("sequential-value-correction-minimum-fill-rate-spread"))
-            parameters.sequential_value_correction_minimum_fill_rate_spread = vm["sequential-value-correction-minimum-fill-rate-spread"].as<double>();
-        if (vm.count("sequential-value-correction-maximum-number-of-iterations-without-improvement"))
-            parameters.sequential_value_correction_maximum_number_of_iterations_without_improvement = vm["sequential-value-correction-maximum-number-of-iterations-without-improvement"].as<Counter>();
-        if (vm.count("column-generation-subproblem-tree-search-queue-size"))
-            parameters.column_generation_subproblem_tree_search_queue_size = vm["column-generation-subproblem-tree-search-queue-size"].as<NodeId>();
         if (vm.count("post-process-last-bin-maximum-number-of-items"))
             parameters.post_process_last_bin_maximum_number_of_items = vm["post-process-last-bin-maximum-number-of-items"].as<ItemPos>();
         if (vm.count("not-anytime-maximum-approximation-ratio"))
@@ -225,8 +193,6 @@ int main(int argc, char *argv[])
             parameters.not_anytime_tree_search_maximal_spaces_queue_size = vm["not-anytime-tree-search-maximal-spaces-queue-size"].as<Counter>();
         if (vm.count("not-anytime-sequential-value-correction-subproblem-tree-search-queue-size"))
             parameters.not_anytime_sequential_value_correction_subproblem_tree_search_queue_size = vm["not-anytime-sequential-value-correction-subproblem-tree-search-queue-size"].as<Counter>();
-        if (vm.count("not-anytime-sequential-value-correction-number-of-iterations"))
-            parameters.not_anytime_sequential_value_correction_number_of_iterations = vm["not-anytime-sequential-value-correction-number-of-iterations"].as<Counter>();
         if (vm.count("local-search-weighting-scheme"))
             parameters.local_search_weighting_scheme = vm["local-search-weighting-scheme"].as<LocalSearchWeightingScheme>();
         if (vm.count("not-anytime-local-search-maximum-number-of-failed-separations"))
@@ -251,12 +217,19 @@ int main(int argc, char *argv[])
             parameters.not_anytime_dichotomic_search_subproblem_tree_search_queue_size = vm["not-anytime-dichotomic-search-subproblem-tree-search-queue-size"].as<Counter>();
         if (vm.count("dichotomic-search-sequential-value-correction-minimum-queue-size"))
             parameters.dichotomic_search_sequential_value_correction_minimum_queue_size = vm["dichotomic-search-sequential-value-correction-minimum-queue-size"].as<NodeId>();
-        const irregular::Output output = optimize(instance, parameters);
+    }
 
-        if (vm.count("output"))
-            output.write_json_output(vm["output"].as<std::string>());
+    static Output optimize(
+            const Instance& instance,
+            const OptimizeParameters& parameters)
+    {
+        return packingsolver::irregular::optimize(instance, parameters);
+    }
 
-        Solution solution = output.solution_pool.best();
+    static Solution post_process(
+            Solution solution,
+            const po::variables_map& vm)
+    {
         if (vm.count("group-identical-bins")) {
             GroupIdenticalBinsOutput gib_output = group_identical_bins(solution);
             solution = gib_output.solution_pool.best();
@@ -277,14 +250,13 @@ int main(int argc, char *argv[])
             solution = atc_output.solution_pool.best();
             //solution.format(std::cout, 1);
         }
-
-        if (vm.count("certificate"))
-            solution.write(vm["certificate"].as<std::string>());
-
-        return 0;
-
-    } catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << std::endl;
-        return 1;
+        return solution;
     }
+};
+
+}
+
+int main(int argc, char* argv[])
+{
+    return core::cli::run_cli<IrregularCli>(argc, argv, FUNC_SIGNATURE);
 }

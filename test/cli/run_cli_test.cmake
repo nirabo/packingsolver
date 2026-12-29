@@ -27,6 +27,10 @@ if(CASE STREQUAL "smoke" OR CASE STREQUAL "options")
             "--reduce" "0"
             "--linear-programming-solver" "CLP"
             "--certificate" "${certificate_path}")
+        if(DEFINED EXTRA_ARGS AND NOT EXTRA_ARGS STREQUAL "")
+            string(REPLACE "|" ";" _extra_args "${EXTRA_ARGS}")
+            list(APPEND extra_args ${_extra_args})
+        endif()
     endif()
     execute_process(
         COMMAND "${BINARY}"

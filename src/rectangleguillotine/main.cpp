@@ -9,32 +9,45 @@ using namespace packingsolver;
 using namespace packingsolver::rectangleguillotine;
 namespace po = boost::program_options;
 
-int main(int argc, char *argv[])
+namespace
 {
-    try {
-        po::options_description desc("Allowed options");
+
+struct RectangleguillotineCli
+{
+    using Instance = rectangleguillotine::Instance;
+    using Solution = rectangleguillotine::Solution;
+    using Output = rectangleguillotine::Output;
+    using OptimizeParameters = rectangleguillotine::OptimizeParameters;
+    using InstanceBuilder = rectangleguillotine::InstanceBuilder;
+    using ParametersHook = core::cli::RectangleguillotineHook;
+    using InputHook = core::cli::RectangleguillotineInputHook;
+    using UsesCsvInput = std::true_type;
+
+    static std::string invalid_path_error(
+            const std::string& main_signature)
+    {
+        return "";
+    }
+
+    static void register_options(po::options_description& desc)
+    {
         desc.add_options()
             (",h", "Produce help message")
+            ;
 
-            ("input,", po::value<std::string>(), "Input path (JSON format; alternative to --items/--bins/--defects/--parameters, required for instances using resources)")
-            ("items,i", po::value<std::string>(), "Items path")
-            ("bins,b", po::value<std::string>(), "Bins path")
-            ("defects,d", po::value<std::string>(), "Defects path")
-            ("parameters", po::value<std::string>(), "Parameters path")
+        core::cli::add_csv_input_options(
+                desc,
+                true,
+                "Input path (JSON format; alternative to --items/--bins/--defects/--parameters, required for instances using resources)");
 
-            ("bin-infinite-x", "")
-            ("bin-infinite-y", "")
-            ("bin-infinite-copies", "")
-            ("bin-unweighted", "")
-            ("item-infinite-copies", "")
-            ("item-multiply-copies", po::value<ItemPos>(), "")
-            ("unweighted", "")
-            ("no-item-rotation", "")
+        core::cli::add_builder_flag_options(
+                desc,
+                false,
+                true);
 
+        desc.add_options()
             ("objective,f", po::value<Objective>(), "Objective")
-
             ("predefined,p", po::value<std::string>(), "")
-
             ("number-of-stages,", po::value<Counter>(), "")
             ("number-of-stages-unlimited,", "")
             ("cut-type,", po::value<rectangleguillotine::CutType>(), "")
@@ -57,22 +70,24 @@ int main(int argc, char *argv[])
             ("fixed-cutting-costs", po::value<std::vector<CuttingCost>>()->multitoken(), "")
             ("variable-cutting-costs", po::value<std::vector<CuttingCost>>()->multitoken(), "")
             ("waste-cost", po::value<CuttingCost>(), "")
+            ;
 
-            ("output,o", po::value<std::string>(), "Output path")
-            ("certificate,c", po::value<std::string>(), "Certificate path")
-            ("log,l", po::value<std::string>(), "Log path")
+        core::cli::add_output_log_options(desc);
+
+        desc.add_options()
             ("column-generation-messages,", po::value<std::string>(), "Path of the file to write the messages of the column generation to")
             ("milp-logs-prefix,", po::value<std::string>(), "Prefix of the files to write the logs of the MILP solver to")
             ("dual-pricing-instances-prefix,", po::value<std::string>(), "Prefix of the files to export the instances of the dual pricing calls of the column generation to")
-            ("time-limit,t", po::value<double>(), "Time limit in seconds")
-            ("seed,s", po::value<Seed>(), "Seed (not used)")
-            ("only-write-at-the-end,e", "Only write output and certificate files at the end")
-            ("verbosity-level,v", po::value<int>(), "Verbosity level")
+            ;
+
+        core::cli::add_run_control_options(
+                desc,
+                "Seed (not used)");
+
+        desc.add_options()
             ("log2stderr,w", "Write log in stderr")
             ("json-search-tree", po::value<std::string>(), "JSON search tree path")
-
             ("memory-limit,", po::value<Megabytes>(), "Memory limit in mebibytes (default: unlimited)")
-
             ("linear-programming-solver,", po::value<columngenerationsolver::SolverName>(), "set linear programming solver")
             ("optimization-mode,", po::value<OptimizationMode>(), "set optimization mode")
             ("reduce,", po::value<bool>(), "enable/disable instance reduction (preprocessing)")
@@ -96,12 +111,11 @@ int main(int argc, char *argv[])
             ("use-sequential-value-correction,", po::value<bool>(), "enable sequential-value-correction")
             ("use-column-generation,", po::value<bool>(), "enable column-generation")
             ("use-dichotomic-search,", po::value<bool>(), "enable dichotomic search")
-            ("sequential-value-correction-restrict-bin-types,", po::value<bool>(), "")
-            ("sequential-value-correction-scarce-item-types-profit-factor-exponent,", po::value<double>(), "")
-            ("sequential-value-correction-initial-profit-relative-space-factor,", po::value<double>(), "")
-            ("sequential-value-correction-minimum-fill-rate-spread,", po::value<double>(), "")
-            ("sequential-value-correction-maximum-number-of-iterations-without-improvement,", po::value<Counter>(), "")
-            ("column-generation-subproblem-tree-search-queue-size,", po::value<NodeId>(), "set column generation subproblem queue size")
+            ;
+
+        core::cli::add_sequential_value_correction_options(desc);
+
+        desc.add_options()
             ("column-generation-intensified-subproblem-tree-search-queue-size,", po::value<NodeId>(), "set column generation intensified subproblem queue size")
             ("column-generation-subproblem-tree-search-maximal-spaces-queue-size,", po::value<NodeId>(), "set column generation subproblem maximal spaces queue size")
             ("column-generation-intensified-subproblem-tree-search-maximal-spaces-queue-size,", po::value<NodeId>(), "set column generation intensified subproblem maximal spaces queue size")
@@ -125,37 +139,16 @@ int main(int argc, char *argv[])
             ("not-anytime-tree-search-hypergraph-infinite-copies-maximum-array-size,", po::value<Counter>(), "")
             ("not-anytime-dichotomic-search-subproblem-tree-search-queue-size,", po::value<Counter>(), "")
             ("not-anytime-tree-search-hypergraph-number-of-operations-per-item,", po::value<Counter>(), "")
-
             ("minimize-number-of-stages,", po::value<bool>(), "")
             ("group-identical-bins,", po::value<bool>(), "")
             ("sort-subplates,", po::value<bool>(), "")
             ;
-        po::variables_map vm;
-        po::store(po::parse_command_line(argc, argv, desc), vm);
-        if (vm.count("help")) {
-            std::cout << desc << std::endl;;
-            return 1;
-        }
-        try {
-            po::notify(vm);
-        } catch (const po::required_option& e) {
-            std::cout << desc << std::endl;;
-            return 1;
-        }
+    }
 
-        // Build instance.
-
-        InstanceBuilder instance_builder;
-        if (!core::cli::read_csv_instance(
-                    instance_builder,
-                    vm,
-                    std::cout,
-                    desc,
-                    "",
-                    core::cli::RectangleguillotineInputHook())) {
-            return 1;
-        }
-
+    static void configure_builder(
+            InstanceBuilder& instance_builder,
+            const po::variables_map& vm)
+    {
         if (vm.count("objective"))
             instance_builder.set_objective(vm["objective"].as<Objective>());
         if (vm.count("predefined"))
@@ -217,23 +210,12 @@ int main(int argc, char *argv[])
         }
         if (vm.count("waste-cost"))
             instance_builder.set_waste_cost(vm["waste-cost"].as<CuttingCost>());
+    }
 
-        Instance instance = instance_builder.build();
-
-        // Read algorithm parameters.
-
-        OptimizeParameters parameters;
-        core::cli::read_parameters<Instance, Solution, rectangleguillotine::Output>(
-                parameters, vm, core::cli::RectangleguillotineHook());
-        if (vm.count("linear-programming-solver"))
-            parameters.linear_programming_solver_name = vm["linear-programming-solver"].as<columngenerationsolver::SolverName>();
-        if (vm.count("optimization-mode"))
-            parameters.optimization_mode = vm["optimization-mode"].as<OptimizationMode>();
-        if (vm.count("memory-limit"))
-            parameters.memory_limit_megabytes = vm["memory-limit"].as<Megabytes>();
-
-        if (vm.count("reduce"))
-            parameters.reduction_parameters.reduce = vm["reduce"].as<bool>();
+    static void configure_parameters(
+            OptimizeParameters& parameters,
+            const po::variables_map& vm)
+    {
         if (vm.count("use-dual-feasible-functions"))
             parameters.use_dual_feasible_functions = vm["use-dual-feasible-functions"].as<bool>();
         if (vm.count("use-tree-search"))
@@ -275,18 +257,6 @@ int main(int argc, char *argv[])
         if (vm.count("use-dichotomic-search"))
             parameters.use_dichotomic_search = vm["use-dichotomic-search"].as<bool>();
 
-        if (vm.count("sequential-value-correction-restrict-bin-types"))
-            parameters.sequential_value_correction_restrict_bin_types = vm["sequential-value-correction-restrict-bin-types"].as<bool>();
-        if (vm.count("sequential-value-correction-scarce-item-types-profit-factor-exponent"))
-            parameters.sequential_value_correction_scarce_item_types_profit_factor_exponent = vm["sequential-value-correction-scarce-item-types-profit-factor-exponent"].as<double>();
-        if (vm.count("sequential-value-correction-initial-profit-relative-space-factor"))
-            parameters.sequential_value_correction_initial_profit_relative_space_factor = vm["sequential-value-correction-initial-profit-relative-space-factor"].as<double>();
-        if (vm.count("sequential-value-correction-minimum-fill-rate-spread"))
-            parameters.sequential_value_correction_minimum_fill_rate_spread = vm["sequential-value-correction-minimum-fill-rate-spread"].as<double>();
-        if (vm.count("sequential-value-correction-maximum-number-of-iterations-without-improvement"))
-            parameters.sequential_value_correction_maximum_number_of_iterations_without_improvement = vm["sequential-value-correction-maximum-number-of-iterations-without-improvement"].as<Counter>();
-        if (vm.count("column-generation-subproblem-tree-search-queue-size"))
-            parameters.column_generation_subproblem_tree_search_queue_size = vm["column-generation-subproblem-tree-search-queue-size"].as<NodeId>();
         if (vm.count("column-generation-intensified-subproblem-tree-search-queue-size"))
             parameters.column_generation_intensified_subproblem_tree_search_queue_size = vm["column-generation-intensified-subproblem-tree-search-queue-size"].as<NodeId>();
         if (vm.count("column-generation-subproblem-tree-search-maximal-spaces-queue-size"))
@@ -325,20 +295,25 @@ int main(int argc, char *argv[])
             parameters.not_anytime_sequential_value_correction_subproblem_tree_search_queue_size = vm["not-anytime-sequential-value-correction-subproblem-tree-search-queue-size"].as<Counter>();
         if (vm.count("not-anytime-sequential-value-correction-subproblem-tree-search-maximal-spaces-queue-size"))
             parameters.not_anytime_sequential_value_correction_subproblem_tree_search_maximal_spaces_queue_size = vm["not-anytime-sequential-value-correction-subproblem-tree-search-maximal-spaces-queue-size"].as<Counter>();
-        if (vm.count("not-anytime-sequential-value-correction-number-of-iterations"))
-            parameters.not_anytime_sequential_value_correction_number_of_iterations = vm["not-anytime-sequential-value-correction-number-of-iterations"].as<Counter>();
         if (vm.count("not-anytime-tree-search-hypergraph-infinite-copies-maximum-array-size"))
             parameters.not_anytime_tree_search_hypergraph_infinite_copies_maximum_array_size = vm["not-anytime-tree-search-hypergraph-infinite-copies-maximum-array-size"].as<Counter>();
         if (vm.count("not-anytime-dichotomic-search-subproblem-tree-search-queue-size"))
             parameters.not_anytime_dichotomic_search_subproblem_tree_search_queue_size = vm["not-anytime-dichotomic-search-subproblem-tree-search-queue-size"].as<Counter>();
         if (vm.count("not-anytime-tree-search-hypergraph-number-of-operations-per-item"))
             parameters.not_anytime_tree_search_hypergraph_number_of_operations_per_item = vm["not-anytime-tree-search-hypergraph-number-of-operations-per-item"].as<Counter>();
-        const rectangleguillotine::Output output = optimize(instance, parameters);
+    }
 
-        if (vm.count("output"))
-            output.write_json_output(vm["output"].as<std::string>());
+    static Output optimize(
+            const Instance& instance,
+            const OptimizeParameters& parameters)
+    {
+        return packingsolver::rectangleguillotine::optimize(instance, parameters);
+    }
 
-        Solution solution = output.solution_pool.best();
+    static Solution post_process(
+            Solution solution,
+            const po::variables_map& vm)
+    {
         if (vm.count("minimize-number-of-stages")
                 && vm["minimize-number-of-stages"].as<bool>()) {
             solution = minimize_number_of_stages(solution);
@@ -352,14 +327,13 @@ int main(int argc, char *argv[])
                 && vm["sort-subplates"].as<bool>()) {
             solution = sort_subplates(solution);
         }
-
-        if (vm.count("certificate"))
-            solution.write(vm["certificate"].as<std::string>());
-
-        return 0;
-
-    } catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << std::endl;
-        return 1;
+        return solution;
     }
+};
+
+}
+
+int main(int argc, char* argv[])
+{
+    return core::cli::run_cli<RectangleguillotineCli>(argc, argv, FUNC_SIGNATURE);
 }
