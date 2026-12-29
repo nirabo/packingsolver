@@ -81,6 +81,10 @@ Allowed options:
                                         set the maximum number of states of the
                                         dynamic programming of knapsack 
                                         problems
+  --multiple-choice-knapsack-maximum-size arg
+                                        set the maximum size of the dynamic 
+                                        programming of the multiple-choice 
+                                        knapsack algorithm
   --not-anytime-tree-search-queue-size arg
   --not-anytime-sequential-value-correction-subproblem-tree-search-queue-size arg
   --not-anytime-sequential-value-correction-number-of-iterations arg

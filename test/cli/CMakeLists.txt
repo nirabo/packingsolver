@@ -63,7 +63,7 @@ add_cli_options_test(boxstacks --items ${PROJECT_SOURCE_DIR}/data/boxstacks/test
 add_cli_options_test(rectangle --items ${PROJECT_SOURCE_DIR}/data/rectangle/tests/knapsack_all_items_fit_exactly)
 add_cli_options_test(rectangleguillotine --items ${PROJECT_SOURCE_DIR}/data/rectangleguillotine/tests/knapsack_uo --seed 0 --use-tree-search 1)
 add_cli_options_test(irregular --input ${PROJECT_SOURCE_DIR}/data/irregular/tests/bin_packing_squares.json --item-item-minimum-spacing 0 --seed 0 --use-tree-search 1 --continuous-rotations)
-add_cli_options_test(onedimensional --items ${PROJECT_SOURCE_DIR}/data/onedimensional/tests/bin_packing_item_item_minimum_spacing)
+add_cli_options_test(onedimensional --items ${PROJECT_SOURCE_DIR}/data/onedimensional/tests/bin_packing_item_item_minimum_spacing --multiple-choice-knapsack-maximum-size 1000000)
 
 add_executable(PackingSolver_cli_args_test cli_args_test.cpp)
 target_include_directories(PackingSolver_cli_args_test PRIVATE
