@@ -81,6 +81,8 @@ add_library(PackingSolver::irregular_convert ALIAS PackingSolver_irregular_conve
 
 if(PACKINGSOLVER_BUILD_MAIN)
     add_executable(PackingSolver_irregular_main)
+  target_include_directories(PackingSolver_irregular_main PRIVATE
+      ${PROJECT_SOURCE_DIR}/src)
     target_sources(PackingSolver_irregular_main PRIVATE
         main.cpp)
     target_link_libraries(PackingSolver_irregular_main PUBLIC

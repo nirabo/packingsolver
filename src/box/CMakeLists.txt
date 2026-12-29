@@ -39,6 +39,8 @@ add_library(PackingSolver::box ALIAS PackingSolver_box)
 
 if(PACKINGSOLVER_BUILD_MAIN)
   add_executable(PackingSolver_box_main)
+  target_include_directories(PackingSolver_box_main PRIVATE
+      ${PROJECT_SOURCE_DIR}/src)
   target_sources(PackingSolver_box_main PRIVATE
       main.cpp)
   target_link_libraries(PackingSolver_box_main PUBLIC

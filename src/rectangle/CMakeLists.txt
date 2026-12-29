@@ -46,6 +46,8 @@ add_library(PackingSolver::rectangle ALIAS PackingSolver_rectangle)
 
 if(PACKINGSOLVER_BUILD_MAIN)
   add_executable(PackingSolver_rectangle_main)
+  target_include_directories(PackingSolver_rectangle_main PRIVATE
+      ${PROJECT_SOURCE_DIR}/src)
   target_sources(PackingSolver_rectangle_main PRIVATE
       main.cpp)
   target_link_libraries(PackingSolver_rectangle_main PUBLIC

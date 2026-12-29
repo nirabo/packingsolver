@@ -1,6 +1,7 @@
 #include "packingsolver/rectangle/optimize.hpp"
 #include "packingsolver/rectangle/post_process.hpp"
 #include "packingsolver/rectangle/instance_builder.hpp"
+#include "core/cli.hpp"
 
 #include <boost/program_options.hpp>
 #include <boost/filesystem.hpp>
@@ -9,52 +10,6 @@ using namespace packingsolver;
 using namespace packingsolver::rectangle;
 namespace po = boost::program_options;
 namespace fs = boost::filesystem;
-
-void read_args(
-        packingsolver::Parameters<Instance, Solution, rectangle::Output>& parameters,
-        const po::variables_map& vm)
-{
-    parameters.timer.set_sigint_handler();
-    parameters.messages_to_stdout = true;
-    if (vm.count("time-limit"))
-        parameters.timer.set_time_limit(vm["time-limit"].as<double>());
-    if (vm.count("verbosity-level"))
-        parameters.verbosity_level = vm["verbosity-level"].as<int>();
-    if (vm.count("log"))
-        parameters.log_path = vm["log"].as<std::string>();
-    parameters.log_to_stderr = vm.count("log-to-stderr");
-    if (vm.count("column-generation-messages"))
-        parameters.column_generation_messages_path = vm["column-generation-messages"].as<std::string>();
-    if (vm.count("dual-pricing-instances-prefix"))
-        parameters.dual_pricing_instances_prefix = vm["dual-pricing-instances-prefix"].as<std::string>();
-    if (vm.count("json-search-tree"))
-        parameters.json_search_tree_path = vm["json-search-tree"].as<std::string>();
-
-    if (vm.count("output"))
-        parameters.write_json_output = true;
-    bool only_write_at_the_end = vm.count("only-write-at-the-end");
-    if (!only_write_at_the_end) {
-
-        std::string certificate_path = "";
-        if (vm.count("certificate"))
-            certificate_path = vm["certificate"].as<std::string>();
-
-        std::string json_output_path = "";
-        if (vm.count("output"))
-            json_output_path = vm["output"].as<std::string>();
-
-        parameters.new_solution_callback = [
-            json_output_path,
-            certificate_path](
-                    const packingsolver::Output<Instance, Solution>& output)
-        {
-            if (!json_output_path.empty())
-                output.write_json_output(json_output_path);
-            if (!certificate_path.empty())
-                output.solution_pool.best().write(certificate_path);
-        };
-    }
-}
 
 int main(int argc, char *argv[])
 {
@@ -230,7 +185,8 @@ int main(int argc, char *argv[])
         // Read algorithm parameters.
 
         OptimizeParameters parameters;
-        read_args(parameters, vm);
+        core::cli::read_parameters<Instance, Solution, rectangle::Output>(
+                parameters, vm, core::cli::RectangleHook());
         if (vm.count("linear-programming-solver"))
             parameters.linear_programming_solver_name = vm["linear-programming-solver"].as<columngenerationsolver::SolverName>();
         if (vm.count("optimization-mode"))

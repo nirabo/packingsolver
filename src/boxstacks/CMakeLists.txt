@@ -33,6 +33,8 @@ add_library(PackingSolver::boxstacks ALIAS PackingSolver_boxstacks)
 
 if(PACKINGSOLVER_BUILD_MAIN)
   add_executable(PackingSolver_boxstacks_main)
+  target_include_directories(PackingSolver_boxstacks_main PRIVATE
+      ${PROJECT_SOURCE_DIR}/src)
   target_sources(PackingSolver_boxstacks_main PRIVATE
       main.cpp)
   target_link_libraries(PackingSolver_boxstacks_main PUBLIC

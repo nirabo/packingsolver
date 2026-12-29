@@ -43,6 +43,8 @@ add_library(PackingSolver::rectangleguillotine ALIAS PackingSolver_rectangleguil
 
 if(PACKINGSOLVER_BUILD_MAIN)
   add_executable(PackingSolver_rectangleguillotine_main)
+  target_include_directories(PackingSolver_rectangleguillotine_main PRIVATE
+      ${PROJECT_SOURCE_DIR}/src)
   target_sources(PackingSolver_rectangleguillotine_main PRIVATE
       main.cpp)
   target_link_libraries(PackingSolver_rectangleguillotine_main PUBLIC
