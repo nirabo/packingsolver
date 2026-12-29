@@ -113,13 +113,6 @@ struct RectangleBendersFamily
 
 }
 
-std::vector<double> packingsolver::rectangle::threshold_schedule(ItemPos threshold)
-{
-    std::vector<double> schedule(threshold, 1.0);
-    schedule.push_back(0.0);
-    return schedule;
-}
-
 ResourceCut packingsolver::rectangle::lift_no_good_cut(
         const ResourceCut& original_cut,
         const Instance& instance,

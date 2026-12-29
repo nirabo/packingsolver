@@ -41,7 +41,12 @@ struct ResourceCut
  * selection (and any selection using at least as many copies of every item
  * type in it), without excluding anything else.
  */
-std::vector<double> threshold_schedule(ItemPos threshold);
+inline std::vector<double> threshold_schedule(ItemPos threshold)
+{
+    std::vector<double> schedule(threshold, 1.0);
+    schedule.push_back(0.0);
+    return schedule;
+}
 
 struct BendersDecompositionOutput: Output
 {

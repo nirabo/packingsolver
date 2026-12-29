@@ -36,6 +36,20 @@ using rectangle::SolutionBin;
 using rectangle::SolutionItem;
 using rectangle::threshold_schedule;
 
+/** No-good cut forbidding a selection of items and every selection containing it. */
+inline ResourceCut no_good_cut(
+        const std::vector<std::pair<ItemTypeId, ItemPos>>& selected_items)
+{
+    ResourceCut cut;
+    ItemPos number_of_items = 0;
+    for (const std::pair<ItemTypeId, ItemPos>& p: selected_items) {
+        number_of_items += p.second;
+        cut.consumption.push_back({p.first, threshold_schedule(p.second)});
+    }
+    cut.capacity = (double)number_of_items - 1;
+    return cut;
+}
+
 /**
  * 'true' iff two item types (possibly the same one twice) cannot both be
  * packed together in a single bin of the given type: a direct

@@ -6,6 +6,8 @@
 #include "packingsolver/onedimensional/instance_builder.hpp"
 #include "packingsolver/onedimensional/optimize.hpp"
 
+#include "core/benders_decomposition.hpp"
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -17,57 +19,17 @@
 using namespace packingsolver;
 using namespace packingsolver::irregular;
 
+using packingsolver::core::benders::MinimalInfeasibleSubset;
+using packingsolver::core::benders::ResourceCut;
+using packingsolver::core::benders::SelectionFeasibility;
+using packingsolver::core::benders::add_cut_as_resource;
+using packingsolver::core::benders::aggregate_bin_items;
+using packingsolver::core::benders::aggregate_units;
+using packingsolver::core::benders::no_good_cut;
+using packingsolver::core::benders::threshold_schedule;
+
 namespace
 {
-
-/**
- * A no-good cut, turned into a onedimensional resource of a bin type.
- *
- * See 'rectangle::ResourceCut'.
- */
-struct ResourceCut
-{
-    double capacity;
-    std::vector<std::pair<ItemTypeId, std::vector<double>>> consumption;
-};
-
-/**
- * Per-copy consumption schedule making the contribution of an item type to
- * a resource equal to 'min(count, threshold)'.
- *
- * See 'rectangle::threshold_schedule'.
- */
-std::vector<double> threshold_schedule(ItemPos threshold)
-{
-    std::vector<double> schedule(threshold, 1.0);
-    schedule.push_back(0.0);
-    return schedule;
-}
-
-/**
- * No-good cut forbidding a selection of items, and any selection containing
- * it, in a bin.
- */
-ResourceCut no_good_cut(
-        const std::vector<std::pair<ItemTypeId, ItemPos>>& selected_items)
-{
-    ResourceCut cut;
-    ItemPos number_of_items = 0;
-    for (const std::pair<ItemTypeId, ItemPos>& p: selected_items) {
-        number_of_items += p.second;
-        cut.consumption.push_back({p.first, threshold_schedule(p.second)});
-    }
-    cut.capacity = (double)number_of_items - 1;
-    return cut;
-}
-
-/** Result of checking whether a selection of items fits in a bin. */
-enum class SelectionFeasibility
-{
-    Feasible,
-    ProvenInfeasible,
-    Unknown,
-};
 
 /**
  * Result of the tree search on relative positions for a selection of items.
@@ -284,29 +246,6 @@ SelectionFeasibility selection_feasibility(
 }
 
 /**
- * Aggregate a list of items (one entry per copy) into (item type, number of
- * copies) pairs, skipping the removed ones.
- */
-std::vector<std::pair<ItemTypeId, ItemPos>> aggregate_units(
-        const Instance& instance,
-        const std::vector<ItemTypeId>& units,
-        const std::vector<bool>& removed)
-{
-    std::vector<ItemPos> counts(instance.number_of_item_types(), 0);
-    for (std::size_t unit_pos = 0; unit_pos < units.size(); ++unit_pos)
-        if (!removed[unit_pos])
-            counts[units[unit_pos]]++;
-    std::vector<std::pair<ItemTypeId, ItemPos>> result;
-    for (ItemTypeId item_type_id = 0;
-            item_type_id < instance.number_of_item_types();
-            ++item_type_id) {
-        if (counts[item_type_id] > 0)
-            result.push_back({item_type_id, counts[item_type_id]});
-    }
-    return result;
-}
-
-/**
  * Return 'true' iff 'selected_items' contains at least the copies of
  * 'subset'. Both are sorted by item type.
  */
@@ -440,16 +379,6 @@ ResourceCut lift_no_good_cut(
     }
     return cut;
 }
-
-/**
- * A minimal infeasible subset, and whether every check of its derivation
- * proved infeasibility (see 'rectangle::MinimalInfeasibleSubset').
- */
-struct MinimalInfeasibleSubset
-{
-    std::vector<std::pair<ItemTypeId, ItemPos>> items;
-    bool proven;
-};
 
 /**
  * DFS step of 'enumerate_minimal_infeasible_subsets': try removing each
@@ -709,23 +638,6 @@ std::vector<MinimalInfeasibleSubset> enumerate_minimal_infeasible_subsets_bottom
     return subsets;
 }
 
-/** Add a cut as a new resource of a bin type of the master problem. */
-void add_cut_as_resource(
-        onedimensional::InstanceBuilder& master_instance_builder,
-        BinTypeId master_bin_type_id,
-        const ResourceCut& cut)
-{
-    ResourceId resource_id = master_instance_builder.add_bin_type_resource(
-            master_bin_type_id, cut.capacity);
-    for (const std::pair<ItemTypeId, std::vector<double>>& entry: cut.consumption) {
-        master_instance_builder.add_resource_consumption(
-                master_bin_type_id,
-                resource_id,
-                entry.first,
-                entry.second);
-    }
-}
-
 /**
  * Build the master problem: item types and bin types have the same ids as
  * in the original instance.
@@ -797,27 +709,6 @@ onedimensional::Instance build_master_instance(
     }
 
     return master_instance_builder.build();
-}
-
-/**
- * Aggregate the items of a bin of a onedimensional solution into (item type,
- * number of copies) pairs.
- */
-std::vector<std::pair<ItemTypeId, ItemPos>> aggregate_bin_items(
-        const onedimensional::SolutionBin& bin,
-        ItemTypeId number_of_item_types)
-{
-    std::vector<ItemPos> counts(number_of_item_types, 0);
-    for (const onedimensional::SolutionItem& item: bin.items)
-        counts[item.item_type_id]++;
-    std::vector<std::pair<ItemTypeId, ItemPos>> result;
-    for (ItemTypeId item_type_id = 0;
-            item_type_id < number_of_item_types;
-            ++item_type_id) {
-        if (counts[item_type_id] > 0)
-            result.push_back({item_type_id, counts[item_type_id]});
-    }
-    return result;
 }
 
 /**
